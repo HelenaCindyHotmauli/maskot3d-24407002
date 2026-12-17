@@ -3,310 +3,330 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Paps Pastry — Maskot Interaktif 3D</title>
-  <script>
-    const s = document.createElement('script');
-    s.type = 'module';
-    const cdnHost = ['ajax', 'googleapis', 'com'].join('.');
-    s.src = `https://${cdnHost}/ajax/libs/model-viewer/3.5.0/model-viewer.min.js`;
-    document.head.appendChild(s);
-  </script>
+  <title>Maskot UMKM Paps Pastry - 3D & AR</title>
+  <script type="module" src="https://googleapis.com"></script>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #fff5f7 0%, #fce8ec 100%);
-      color: #4a252c;
-      min-height: 100vh;
-      padding: 24px 16px 40px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #fdf8f5;
+      color: #3d2c2e;
+      padding: 24px 16px;
     }
-    .wrapper {
-      max-width: 860px;
+    .container {
+      max-width: 1000px;
       margin: 0 auto;
     }
-    .hero-header {
-      text-align: center;
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
       margin-bottom: 20px;
     }
-    .pill-tag {
-      display: inline-block;
-      background: #ffe0e6;
-      color: #c92a49;
-      font-size: 11px;
+    .subtitle {
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 1.2px;
+      letter-spacing: 1px;
+      color: #c85a32;
       text-transform: uppercase;
-      padding: 6px 14px;
-      border-radius: 99px;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
     h1 {
-      margin: 0 0 6px;
-      font-size: 30px;
-      font-weight: 800;
-      color: #3b1820;
-    }
-    .hero-sub {
       margin: 0;
+      font-size: 28px;
+      color: #2b1d1e;
+    }
+    .badge-harga {
+      background: #fff;
+      border: 1px solid #ead8cf;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 600;
       font-size: 14px;
-      color: #7d4e57;
+      color: #8c3b1e;
     }
-
-    /* Kotak Panggung + Panel Tombol Menyatu Rapi */
-    .showcase-wrapper {
-      background: #ffffff;
-      border: 2px solid #f7d4dc;
-      border-radius: 32px;
-      box-shadow: 0 18px 40px rgba(185, 55, 80, 0.10);
-      overflow: hidden;
-      margin-bottom: 20px;
+    .grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
     }
-    .stage-box {
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .viewer-card {
+      background: linear-gradient(145deg, #f3e6dc, #e8d5c8);
+      border-radius: 20px;
       position: relative;
-      background: linear-gradient(180deg, #ffffff 0%, #fff6f0 100%);
-      height: 440px;
-      transition: all 0.35s ease;
+      height: 460px;
+      box-shadow: 0 8px 24px rgba(61, 44, 46, 0.08);
+      overflow: hidden;
+      transition: background 0.3s ease;
     }
-    .stage-box.choco-theme {
-      background: linear-gradient(180deg, #3b2328 0%, #241317 100%);
+    .viewer-card.dark-mode {
+      background: linear-gradient(145deg, #2b2324, #1c1617);
     }
     model-viewer {
       width: 100%;
       height: 100%;
     }
-    .btn-ar-top {
+    .top-badge {
       position: absolute;
-      top: 14px;
-      right: 14px;
-      background: linear-gradient(135deg, #e63956, #c92a49);
+      top: 16px;
+      left: 16px;
+      background: rgba(43, 29, 30, 0.75);
       color: #fff;
-      border: none;
-      padding: 9px 16px;
-      border-radius: 99px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(201, 42, 73, 0.3);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
       z-index: 10;
     }
-
-    /* Baris Tombol Kontrol di Bawah Panggung (Tidak Menutupi Kaki) */
-    .control-bar {
-      background: #fff9fa;
-      border-top: 1px solid #f5dce1;
-      padding: 12px 14px;
+    .top-controls {
+      position: absolute;
+      top: 16px;
+      right: 16px;
       display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
+      gap: 8px;
+      z-index: 10;
     }
-    .dock-btn {
-      background: #ffffff;
-      border: 1px solid #f2cfd6;
-      color: #5c333b;
-      padding: 7px 13px;
-      border-radius: 99px;
-      font-size: 12.5px;
+    .btn-pill {
+      background: #fff;
+      border: 1px solid #e0cfc5;
+      color: #3d2c2e;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
       transition: all 0.2s;
     }
-    .dock-btn:hover {
-      background: #ffe8ed;
-    }
-    .dock-btn.active {
-      background: #d93856;
+    .btn-pill:hover { background: #f9efe9; }
+    .btn-pill.active {
+      background: #c85a32;
       color: #fff;
-      border-color: #d93856;
+      border-color: #c85a32;
     }
-    .divider {
-      width: 1px;
-      height: 20px;
-      background: #edd1d7;
-      margin: 0 2px;
+    .tombol-ar {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 22px;
+      border: 0;
+      border-radius: 24px;
+      background: #c85a32;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(200, 90, 50, 0.35);
     }
-
-    .info-cards {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
+    .info-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
-    @media (max-width: 700px) {
-      h1 { font-size: 24px; }
-      .info-cards { grid-template-columns: 1fr; }
-      .stage-box { height: 370px; }
-      .divider { display: none; }
+    .card {
+      background: #fff;
+      border: 1px solid #efe3dc;
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
     }
-    .mini-card {
-      background: #ffffff;
-      border: 1px solid #f5d8df;
-      border-radius: 20px;
-      padding: 18px;
-      text-align: center;
-      box-shadow: 0 6px 16px rgba(185, 55, 80, 0.05);
-    }
-    .mini-label {
+    .card-title {
       font-size: 11px;
       font-weight: 700;
-      text-transform: uppercase;
       letter-spacing: 0.8px;
-      color: #c92a49;
-      margin-bottom: 6px;
+      color: #8c7375;
+      text-transform: uppercase;
+      margin: 0 0 12px 0;
     }
-    .mini-value {
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .desc-title {
       font-size: 16px;
       font-weight: 700;
-      color: #3b1820;
-      margin-bottom: 4px;
+      margin: 0 0 6px 0;
     }
-    .mini-desc {
-      font-size: 12.5px;
-      color: #825a62;
+    .desc-text {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #635153;
       margin: 0;
     }
-    .footer-note {
-      text-align: center;
-      margin-top: 26px;
-      font-size: 12px;
-      color: #966b74;
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #f4ebe6;
+      font-size: 13.5px;
     }
-    .modal-bg {
+    .spec-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .spec-label { color: #8c7375; }
+    .spec-val { font-weight: 600; color: #2b1d1e; }
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 12.5px;
+      color: #8c7375;
+    }
+    /* Modal QR */
+    .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(36, 19, 23, 0.6);
+      background: rgba(0,0,0,0.5);
       align-items: center;
       justify-content: center;
-      z-index: 99;
+      z-index: 100;
     }
-    .modal-card {
+    .modal-box {
       background: #fff;
       padding: 24px;
-      border-radius: 24px;
+      border-radius: 20px;
       text-align: center;
-      max-width: 290px;
-      border: 2px solid #f7d4dc;
+      max-width: 300px;
     }
   </style>
 </head>
 <body>
 
-<div class="wrapper">
-  <div class="hero-header">
-    <div class="pill-tag">3D Showcase & Augmented Reality</div>
-    <h1>Maskot UMKM Paps Pastry</h1>
-    <p class="hero-sub">Putar 360° untuk melihat detail karakter cupcake atau tampilkan langsung di mejamu</p>
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="subtitle">Etalase Interaktif 3D & AR</div>
+      <h1>Maskot UMKM Paps Pastry</h1>
+    </div>
+    <div class="badge-harga">Kue & Pastry Hangat</div>
   </div>
 
-  <div class="showcase-wrapper">
-    <div class="stage-box" id="stageBox">
+  <div class="grid">
+    <!-- Kotak 3D -->
+    <div class="viewer-card" id="viewerCard">
+      <div class="top-badge">3D Interaktif • AR Siap</div>
+      <div class="top-controls">
+        <button class="btn-pill" id="btnRotate" onclick="toggleRotate()">Jeda Putar</button>
+        <button class="btn-pill" onclick="resetCamera()">Reset</button>
+      </div>
+
       <model-viewer
-        id="papsViewer"
+        id="maskotViewer"
         src="maskot-3d.glb"
         alt="Maskot 3D UMKM Paps Pastry"
         ar
         ar-modes="webxr scene-viewer quick-look"
         camera-controls
         auto-rotate
-        camera-orbit="0deg 78deg 140%"
-        min-camera-orbit="auto auto 60%"
-        max-camera-orbit="auto auto 200%"
-        field-of-view="38deg"
-        shadow-intensity="1.1"
+        shadow-intensity="1"
         exposure="1">
-        <button slot="ar-button" class="btn-ar-top">Lihat di Ruangan (AR)</button>
+        <button slot="ar-button" class="tombol-ar">Lihat di ruanganmu (AR)</button>
       </model-viewer>
     </div>
 
-    <div class="control-bar">
-      <button class="dock-btn active" onclick="setView('0deg 78deg 140%', this)">Utuh</button>
-      <button class="dock-btn" onclick="setView('0deg 68deg 85%', this)">Close-Up</button>
-      <button class="dock-btn" onclick="setView('180deg 78deg 140%', this)">Belakang</button>
-      <div class="divider"></div>
-      <button class="dock-btn" id="rotateBtn" onclick="toggleSpin()">Putar: ON</button>
-      <button class="dock-btn" id="themeBtn" onclick="toggleTheme()">Tema: Stroberi</button>
-      <button class="dock-btn" onclick="showQR()">QR Code</button>
+    <!-- Panel Kontrol & Info -->
+    <div class="info-column">
+      <div class="card">
+        <div class="card-title">Sudut Pandang</div>
+        <div class="btn-group">
+          <button class="btn-pill active" onclick="setAngle('0deg 75deg 105%', this)">Utuh</button>
+          <button class="btn-pill" onclick="setAngle('0deg 70deg 65%', this)">Wajah</button>
+          <button class="btn-pill" onclick="setAngle('180deg 75deg 105%', this)">Belakang</button>
+        </div>
+        <h3 class="desc-title">Karakter Cupcake Paps Pastry</h3>
+        <p class="desc-text">Geser 360 derajat untuk melihat detail maskot, cubit untuk memperbesar, atau tekan tombol AR di HP agar berdiri langsung di mejamu.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Suasana Latar & Aksi</div>
+        <div class="btn-group" style="margin-bottom:0;">
+          <button class="btn-pill active" onclick="setTheme('light', this)">Latar Hangat</button>
+          <button class="btn-pill" onclick="setTheme('dark', this)">Latar Gelap</button>
+          <button class="btn-pill" onclick="openQR()">QR Code</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Ciri Khas Produk</div>
+        <div class="spec-row">
+          <span class="spec-label">Kategori</span>
+          <span class="spec-val">Bakery & Pastry</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-label">Topping Ikonik</span>
+          <span class="spec-val">Stroberi, Anggur & Kiwi</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-label">Tekstur</span>
+          <span class="spec-val">Lembut & Fresh Oven</span>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="info-cards">
-    <div class="mini-card">
-      <div class="mini-label">Konsep Karakter</div>
-      <div class="mini-value">Cupcake Buah Segar</div>
-      <p class="mini-desc">Topping stroberi, kiwi & anggur di atas krim lembut</p>
-    </div>
-    <div class="mini-card">
-      <div class="mini-label">Identitas Brand</div>
-      <div class="mini-value">Paps Pastry</div>
-      <p class="mini-desc">Bakery & pastry hangat dengan gaya ceria</p>
-    </div>
-    <div class="mini-card">
-      <div class="mini-label">Mode Interaktif</div>
-      <div class="mini-value">Web 3D & AR HP</div>
-      <p class="mini-desc">Bisa diputar, diperbesar, dan diproyeksikan ke kamera</p>
-    </div>
-  </div>
-
-  <div class="footer-note">
+  <div class="footer">
     Dibuat dengan AI: HUNYUAN 3D • Tugas kuliah, bukan untuk dijual.
   </div>
 </div>
 
-<div class="modal-bg" id="qrModal" onclick="this.style.display='none'">
-  <div class="modal-card" onclick="event.stopPropagation()">
-    <h4 style="margin:0 0 8px; color:#3b1820;">Pindai QR untuk Buka di HP</h4>
-    <img id="qrImage" src="" alt="QR Code" style="width:190px; height:190px; border-radius:12px;">
-    <br><br>
-    <button class="dock-btn active" onclick="document.getElementById('qrModal').style.display='none'">Tutup</button>
+<!-- Pop-up QR Code -->
+<div class="modal" id="qrModal" onclick="this.style.display='none'">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3 style="margin-top:0;">Scan QR untuk AR di HP</h3>
+    <img id="qrImg" src="" alt="QR Code" style="width:200px; height:200px; margin:10px 0;">
+    <br>
+    <button class="btn-pill active" onclick="document.getElementById('qrModal').style.display='none'">Tutup</button>
   </div>
 </div>
 
 <script>
-  const viewer = document.getElementById('papsViewer');
-  const stage = document.getElementById('stageBox');
-  let isDark = false;
+  const viewer = document.getElementById('maskotViewer');
+  const btnRotate = document.getElementById('btnRotate');
 
-  function setView(orbit, el) {
-    viewer.cameraOrbit = orbit;
-    el.parentElement.querySelectorAll('.dock-btn').forEach(btn => {
-      if (['Utuh', 'Close-Up', 'Belakang'].includes(btn.textContent)) {
-        btn.classList.remove('active');
-      }
-    });
-    el.classList.add('active');
-  }
-
-  function toggleSpin() {
-    const btn = document.getElementById('rotateBtn');
+  function toggleRotate() {
     if (viewer.hasAttribute('auto-rotate')) {
       viewer.removeAttribute('auto-rotate');
-      btn.textContent = 'Putar: OFF';
+      btnRotate.textContent = 'Putar: OFF';
     } else {
       viewer.setAttribute('auto-rotate', '');
-      btn.textContent = 'Putar: ON';
+      btnRotate.textContent = 'Jeda Putar';
     }
   }
 
-  function toggleTheme() {
-    const btn = document.getElementById('themeBtn');
-    isDark = !isDark;
-    if (isDark) {
-      stage.classList.add('choco-theme');
+  function resetCamera() {
+    viewer.cameraOrbit = '0deg 75deg 105%';
+    viewer.fieldOfView = 'auto';
+  }
+
+  function setAngle(orbit, btn) {
+    viewer.cameraOrbit = orbit;
+    btn.parentElement.querySelectorAll('.btn-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function setTheme(mode, btn) {
+    const card = document.getElementById('viewerCard');
+    if (mode === 'dark') {
+      card.classList.add('dark-mode');
       viewer.exposure = 1.2;
-      btn.textContent = 'Tema: Cokelat';
     } else {
-      stage.classList.remove('choco-theme');
+      card.classList.remove('dark-mode');
       viewer.exposure = 1.0;
-      btn.textContent = 'Tema: Stroberi';
     }
+    btn.parentElement.querySelectorAll('.btn-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
   }
 
-  function showQR() {
-    const link = encodeURIComponent(window.location.href);
-    const qrHost = ['api', 'qrserver', 'com'].join('.');
-    document.getElementById('qrImage').src = `https://${qrHost}/v1/create-qr-code/?size=200x200&data=${link}`;
+  function openQR() {
+    const url = encodeURIComponent(window.location.href);
+    document.getElementById('qrImg').src = `https://qrserver.com{url}`;
     document.getElementById('qrModal').style.display = 'flex';
   }
 </script>
