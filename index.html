@@ -3,22 +3,314 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Maskot 3D</title>
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
+  <title>Paps Pastry — Maskot Interaktif 3D</title>
+  <script type="module" src="https://googleapis.com"></script>
   <style>
-    body { margin: 0; font-family: sans-serif; text-align: center; background: #f4f4f4; }
-    model-viewer { position: relative; width: 100%; height: 75vh; }
-    .tombol-ar { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
-      padding: 12px 22px; border: 0; border-radius: 24px; background: #0284c7; color: #fff; font-size: 16px; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #fff5f7 0%, #fce8ec 100%);
+      color: #4a252c;
+      min-height: 100vh;
+      padding: 28px 16px 40px;
+    }
+    .wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    /* Header Tengah */
+    .hero-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .pill-tag {
+      display: inline-block;
+      background: #ffe0e6;
+      color: #c92a49;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      font-weight: 800;
+      color: #3b1820;
+    }
+    .hero-sub {
+      margin: 0;
+      font-size: 14.5px;
+      color: #7d4e57;
+    }
+
+    /* Panggung Utama */
+    .stage-box {
+      position: relative;
+      background: linear-gradient(180deg, #ffffff 0%, #fff6f0 100%);
+      border: 2px solid #f7d4dc;
+      border-radius: 32px;
+      height: 460px;
+      box-shadow: 0 18px 40px rgba(185, 55, 80, 0.10);
+      overflow: hidden;
+      margin-bottom: 20px;
+      transition: all 0.35s ease;
+    }
+    .stage-box.choco-theme {
+      background: linear-gradient(180deg, #3b2328 0%, #241317 100%);
+      border-color: #5c3840;
+    }
+    model-viewer {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Tombol AR di Pojok Kanan Atas */
+    .btn-ar-top {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: linear-gradient(135deg, #e63956, #c92a49);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(201, 42, 73, 0.3);
+      z-index: 10;
+    }
+
+    /* Dock Kontrol Melayang di Bawah Panggung */
+    .floating-dock {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid #f2cfd6;
+      padding: 8px 12px;
+      border-radius: 99px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(74, 37, 44, 0.12);
+      z-index: 10;
+      width: max-content;
+      max-width: 92%;
+    }
+    .dock-btn {
+      background: transparent;
+      border: none;
+      color: #5c333b;
+      padding: 7px 13px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dock-btn:hover {
+      background: #ffe8ed;
+    }
+    .dock-btn.active {
+      background: #d93856;
+      color: #fff;
+    }
+    .divider {
+      width: 1px;
+      background: #edd1d7;
+      margin: 4px 2px;
+    }
+
+    /* 3 Kartu Info Horizontal di Bawah */
+    .info-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 700px) {
+      .info-cards { grid-template-columns: 1fr; }
+      .stage-box { height: 400px; }
+    }
+    .mini-card {
+      background: #ffffff;
+      border: 1px solid #f5d8df;
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(185, 55, 80, 0.05);
+    }
+    .mini-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #c92a49;
+      margin-bottom: 6px;
+    }
+    .mini-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: #3b1820;
+      margin-bottom: 4px;
+    }
+    .mini-desc {
+      font-size: 12.5px;
+      color: #825a62;
+      margin: 0;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 26px;
+      font-size: 12px;
+      color: #966b74;
+    }
+
+    /* Modal QR */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(36, 19, 23, 0.6);
+      align-items: center;
+      justify-content: center;
+      z-index: 99;
+    }
+    .modal-card {
+      background: #fff;
+      padding: 24px;
+      border-radius: 24px;
+      text-align: center;
+      max-width: 290px;
+      border: 2px solid #f7d4dc;
+    }
   </style>
 </head>
 <body>
-  <h1>Maskot UMKM Paps Pastry</h1>
-  <model-viewer src="maskot-3d.glb" alt="Maskot 3D UMKM Paps Pastry"
-    ar ar-modes="webxr scene-viewer quick-look"
-    camera-controls touch-action="pan-y" auto-rotate shadow-intensity="1">
-    <button slot="ar-button" class="tombol-ar">Lihat di ruanganmu</button>
-  </model-viewer>
-  <p>Dibuat dengan AI: HUNYUAN 3D. Tugas kuliah, bukan untuk dijual.</p>
+
+<div class="wrapper">
+  <div class="hero-header">
+    <div class="pill-tag">3D Showcase & Augmented Reality</div>
+    <h1>Maskot UMKM Paps Pastry</h1>
+    <p class="hero-sub">Putar 360° untuk melihat detail karakter cupcake atau tampilkan langsung di mejamu</p>
+  </div>
+
+  <!-- Panggung 3D -->
+  <div class="stage-box" id="stageBox">
+    <model-viewer
+      id="papsViewer"
+      src="maskot-3d.glb"
+      alt="Maskot 3D UMKM Paps Pastry"
+      ar
+      ar-modes="webxr scene-viewer quick-look"
+      camera-controls
+      auto-rotate
+      shadow-intensity="1.1"
+      exposure="1">
+      <button slot="ar-button" class="btn-ar-top">Lihat di Ruangan (AR)</button>
+    </model-viewer>
+
+    <!-- Panel Kontrol Melayang -->
+    <div class="floating-dock">
+      <button class="dock-btn active" onclick="setView('0deg 75deg 105%', this)">Utuh</button>
+      <button class="dock-btn" onclick="setView('0deg 68deg 65%', this)">Close-Up</button>
+      <button class="dock-btn" onclick="setView('180deg 75deg 105%', this)">Belakang</button>
+      <div class="divider"></div>
+      <button class="dock-btn" id="rotateBtn" onclick="toggleSpin()">Putar: ON</button>
+      <button class="dock-btn" id="themeBtn" onclick="toggleTheme()">Tema: Stroberi</button>
+      <button class="dock-btn" onclick="showQR()">QR Code</button>
+    </div>
+  </div>
+
+  <!-- 3 Kartu Ciri Khas -->
+  <div class="info-cards">
+    <div class="mini-card">
+      <div class="mini-label">Konsep Karakter</div>
+      <div class="mini-value">Cupcake Buah Segar</div>
+      <p class="mini-desc">Topping stroberi, kiwi & anggur di atas krim lembut</p>
+    </div>
+    <div class="mini-card">
+      <div class="mini-label">Identitas Brand</div>
+      <div class="mini-value">Paps Pastry</div>
+      <p class="mini-desc">Bakery & pastry hangat dengan gaya ceria</p>
+    </div>
+    <div class="mini-card">
+      <div class="mini-label">Mode Interaktif</div>
+      <div class="mini-value">Web 3D & AR HP</div>
+      <p class="mini-desc">Bisa diputar, diperbesar, dan diproyeksikan ke kamera</p>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    Dibuat dengan AI: HUNYUAN 3D • Tugas kuliah, bukan untuk dijual.
+  </div>
+</div>
+
+<!-- Pop-up QR -->
+<div class="modal-bg" id="qrModal" onclick="this.style.display='none'">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <h4 style="margin:0 0 8px; color:#3b1820;">Pindai QR untuk Buka di HP</h4>
+    <img id="qrImage" src="" alt="QR Code" style="width:190px; height:190px; border-radius:12px;">
+    <br><br>
+    <button class="dock-btn active" onclick="document.getElementById('qrModal').style.display='none'">Tutup</button>
+  </div>
+</div>
+
+<script>
+  const viewer = document.getElementById('papsViewer');
+  const stage = document.getElementById('stageBox');
+  let isDark = false;
+
+  function setView(orbit, el) {
+    viewer.cameraOrbit = orbit;
+    el.parentElement.querySelectorAll('.dock-btn').forEach(btn => {
+      if (['Utuh', 'Close-Up', 'Belakang'].includes(btn.textContent)) {
+        btn.classList.remove('active');
+      }
+    });
+    el.classList.add('active');
+  }
+
+  function toggleSpin() {
+    const btn = document.getElementById('rotateBtn');
+    if (viewer.hasAttribute('auto-rotate')) {
+      viewer.removeAttribute('auto-rotate');
+      btn.textContent = 'Putar: OFF';
+    } else {
+      viewer.setAttribute('auto-rotate', '');
+      btn.textContent = 'Putar: ON';
+    }
+  }
+
+  function toggleTheme() {
+    const btn = document.getElementById('themeBtn');
+    isDark = !isDark;
+    if (isDark) {
+      stage.classList.add('choco-theme');
+      viewer.exposure = 1.2;
+      btn.textContent = 'Tema: Cokelat';
+    } else {
+      stage.classList.remove('choco-theme');
+      viewer.exposure = 1.0;
+      btn.textContent = 'Tema: Stroberi';
+    }
+  }
+
+  function showQR() {
+    const link = encodeURIComponent(window.location.href);
+    document.getElementById('qrImage').src = `https://qrserver.com{link}`;
+    document.getElementById('qrModal').style.display = 'flex';
+  }
+</script>
+
 </body>
 </html>
