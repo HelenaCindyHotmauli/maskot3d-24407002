@@ -19,7 +19,6 @@
       max-width: 860px;
       margin: 0 auto;
     }
-    /* Header Tengah */
     .hero-header {
       text-align: center;
       margin-bottom: 24px;
@@ -48,7 +47,6 @@
       color: #7d4e57;
     }
 
-    /* Panggung Utama */
     .stage-box {
       position: relative;
       background: linear-gradient(180deg, #ffffff 0%, #fff6f0 100%);
@@ -69,7 +67,6 @@
       height: 100%;
     }
 
-    /* Tombol AR di Pojok Kanan Atas */
     .btn-ar-top {
       position: absolute;
       top: 18px;
@@ -86,7 +83,6 @@
       z-index: 10;
     }
 
-    /* Dock Kontrol Melayang di Bawah Panggung */
     .floating-dock {
       position: absolute;
       bottom: 18px;
@@ -130,7 +126,6 @@
       margin: 4px 2px;
     }
 
-    /* 3 Kartu Info Horizontal di Bawah */
     .info-cards {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -175,7 +170,6 @@
       color: #966b74;
     }
 
-    /* Modal QR */
     .modal-bg {
       display: none;
       position: fixed;
@@ -204,7 +198,6 @@
     <p class="hero-sub">Putar 360° untuk melihat detail karakter cupcake atau tampilkan langsung di mejamu</p>
   </div>
 
-  <!-- Panggung 3D -->
   <div class="stage-box" id="stageBox">
     <model-viewer
       id="papsViewer"
@@ -219,7 +212,6 @@
       <button slot="ar-button" class="btn-ar-top">Lihat di Ruangan (AR)</button>
     </model-viewer>
 
-    <!-- Panel Kontrol Melayang -->
     <div class="floating-dock">
       <button class="dock-btn active" onclick="setView('0deg 75deg 105%', this)">Utuh</button>
       <button class="dock-btn" onclick="setView('0deg 68deg 65%', this)">Close-Up</button>
@@ -231,7 +223,6 @@
     </div>
   </div>
 
-  <!-- 3 Kartu Ciri Khas -->
   <div class="info-cards">
     <div class="mini-card">
       <div class="mini-label">Konsep Karakter</div>
@@ -255,7 +246,6 @@
   </div>
 </div>
 
-<!-- Pop-up QR -->
 <div class="modal-bg" id="qrModal" onclick="this.style.display='none'">
   <div class="modal-card" onclick="event.stopPropagation()">
     <h4 style="margin:0 0 8px; color:#3b1820;">Pindai QR untuk Buka di HP</h4>
